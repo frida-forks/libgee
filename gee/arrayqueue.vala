@@ -273,12 +273,13 @@ public class Gee.ArrayQueue<G> : Gee.AbstractQueue<G>, Deque<G> {
 	private void remove_at (int index) {
 		int end = (_items.length + _start + _length - 1) % _items.length + 1;
 		if (index == _start) {
-			_items[_start++] = null;
+			_items[_start] = null;
+			_start = (_start + 1) % _items.length;
 			_length--;
 			return;
 		} else if (index > _start && end <= _start) {
 			_items[index] = null;
-			_items.move (index + 1, index, _items.length - 1);
+			_items.move (index + 1, index, _items.length - 1 - index);
 			_items[_items.length - 1] = (owned)_items[0];
 			_items.move (1, 0, end - 1);
 			_length--;

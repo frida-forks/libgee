@@ -25,6 +25,34 @@ using Gee;
 public class ArrayQueueTests : DequeTests {
 	public ArrayQueueTests () {
 		base ("ArrayQueue");
+		add_test ("[ArrayQueue] remove after wrap-around", test_remove_after_wrap_around);
+	}
+
+	public void test_remove_after_wrap_around () {
+		for (int start = 0; start < 12; start++) {
+			for (int count = 1; count < 12; count++) {
+				for (int victim = 0; victim < count; victim++) {
+					var queue = new ArrayQueue<string> ();
+					for (int i = 0; i < start; i++) {
+						queue.offer_tail ("filler");
+						queue.poll_head ();
+					}
+
+					for (int i = 0; i < count; i++)
+						queue.offer_tail (i.to_string ());
+
+					assert (queue.remove (victim.to_string ()));
+					assert (queue.size == count - 1);
+
+					for (int i = 0; i < count; i++) {
+						if (i == victim)
+							continue;
+						assert (queue.poll_head () == i.to_string ());
+					}
+					assert (queue.is_empty);
+				}
+			}
+		}
 	}
 
 	public override void set_up () {
